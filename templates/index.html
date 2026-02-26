@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kupować złoto czy nie?</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000;
+            color: #909090;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            max-width: 42rem;
+        }
+        .main-text {
+            color: #FAD378;
+            font-size: clamp(8rem, 25vw, 22rem);
+            font-weight: 900;
+            line-height: 1;
+            margin: 0 0 1rem 0;
+            transition: all 0.5s ease;
+        }
+        .tak { color: #FAD378; }
+        .nie { color: #EF4444; }
+        .sub-text {
+            margin-bottom: 1.5rem;
+            color: #909090;
+            font-size: 11px;
+            font-weight: 300;
+            letter-spacing: 0.05em;
+            line-height: 1.6;
+            max-width: 28rem;
+        }
+        .date-form {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        .date-input {
+            padding: 0.75rem 1rem;
+            border: 1px solid #525252;
+            background: #000000;
+            color: #909090;
+            border-radius: 0.5rem;
+            width: 200px;
+            font-size: 11px;
+            font-weight: 300;
+        }
+        .date-input:focus {
+            outline: none;
+            border-color: #FAD378;
+        }
+        .btn {
+            background: #000000;
+            color: #909090;
+            padding: 0.75rem 2rem;
+            border: 1px solid #525252;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 300;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            border-color: #FAD378;
+            color: #FAD378;
+        }
+        .prediction-result {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: #111;
+            border: 1px solid #525252;
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <p class="sub-text">
+            {{KiedyCenaUdostepniona}} złota udostępniona przez api NBP wynosiła
+            <br>{{ "%.2f"|format(current_price) }} zł/g.
+        </p>
+
+        <p class="sub-text">
+            Strona została stworzona przy użyciu technologii uczenia maszynowego.<br>
+            Odpowiedź na pytanie czy kupić złoto brzmi:
+        </p>
+
+        <h1 class="main-text {% if buy_gold == 'TAK' %}tak{% else %}nie{% endif %}">
+            {{ buy_gold | default('brak') }}
+        </h1>
+
+        <form method="POST" class="date-form">
+            <input type="date" name="selected_date" autocomplete="off" class="date-input"
+                   value="{{ selected_date or '' }}" max="{{ end_date }}">
+            <button type="submit" class="btn">Sprawdź predykcję dla daty</button>
+        </form>
+
+{% if KiedyCenaUdostepniona == 'Ostatnia cena' %}
+<div style="margin-top: 2rem;">
+    <a href="/plot" class="btn" style="text-decoration: none;">
+        📈 Pokaż tylko wykres za ostatnie 30 dni
+    </a>
+</div>
+{% endif %}
+
+{% if KiedyCenaUdostepniona != 'Ostatnia cena' %}
+<div style="margin-top: 2rem;">
+    <a href="/plotpast?date={{ selected_date }}" class="btn" style="text-decoration: none;">
+        📈 Pokaż wykres historyczny
+    </a>
+</div>
+{% endif %}
+
+
+    </div>
+</body>
+</html>
